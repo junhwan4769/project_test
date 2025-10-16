@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>집 밖은 위험해</title>
+  <style>
+    body {
+      font-family: 'Malgun Gothic', sans-serif;
+      margin: 0;
+      padding: 20px;
+      transition: background-color 0.3s, color 0.3s;
+    }
+    body.dark-mode {
+      background-color: #2c3e50;
+      color: #ecf0f1;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      transition: background-color 0.3s;
+    }
+    .container.dark-mode {
+      background: #34495e;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+    .title {
+      color: #2c3e50;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .title.dark-mode {
+      color: #ecf0f1;
+    }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    label {
+      display: block;
+      color: #34495e;
+      margin-bottom: 5px;
+    }
+    label.dark-mode {
+      color: #ecf0f1;
+    }
+    select {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 16px;
+      background-color: white;
+      color: #2c3e50;
+    }
+    select.dark-mode {
+      background-color: #3d566e;
+      color: #ecf0f1;
+      border-color: #4a6077;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      background-color: #3498db;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background-color: #2980b9;
+    }
+    .prediction {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 5px;
+      text-align: center;
+    }
+    .safe { background-color: #2ecc71; color: white; }
+    .caution { background-color: #e67e22; color: white; }
+    .danger { background-color: #e74c3c; color: white; }
+    .error { background-color: #7f8c8d; color: white; }
+    .footer {
+      text-align: center;
+      color: #7f8c8d;
+      margin-top: 20px;
+      font-size: 14px;
+    }
+    .footer.dark-mode {
+      color: #bdc3c7;
+    }
+    .dark-mode-toggle {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      cursor: pointer;
+    }
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px;
+      border: 1px solid #e0e7ff;
+      background: #ffffff;
+      color: #1e293b;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .toggle:hover {
+      background: #3b82f6;
+      color: #ffffff;
+      box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+    }
+    .toggle input {
+      display: none;
+    }
+    .dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #64748b;
+      transition: background 0.3s ease, transform 0.2s ease;
+    }
+    body.dark-mode .dot {
+      background: #facc15;
+      transform: scale(1.1);
+    }
+    a.back-button {
+      display: block;
+      margin-top: 20px;
+      text-align: center;
+      color: #3498db;
+      text-decoration: none;
+      font-size: 16px;
+    }
+    a.back-button.dark-mode {
+      color: #ecf0f1;
+    }
+    a.back-button:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="dark-mode-toggle">
+    <label class="toggle">
+      <span>다크 모드</span>
+      <span class="dot" aria-hidden="true"></span>
+      <input id="themeToggle" type="checkbox" />
+    </label>
+  </div>
+  <div class="container">
+    <h1 class="title">집 밖은 위험해</h1>
+    <p style="color:#7f8c8d; margin:0 0 20px">집 밖 상황(요일, 시간, 도시/농촌, 날씨, 차량 수)을 입력해 사고 위험도를 확인하세요.</p>
+    <article class="card">
+      <form method="post">
+        <div class="form-group">
+          <label for="day_of_week">요일</label>
+          <select id="day_of_week" name="day_of_week" required>
+            {% for i in range(form_options.days|length) %}
+              <option value="{{ form_options.days[i] }}" {% if selected_day == form_options.days[i] %}selected{% endif %}>{{ form_options.days_kor[i] }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="light_conditions">시간</label>
+          <select id="light_conditions" name="light_conditions" required>
+            {% for condition in form_options.light_conditions %}
+            <option value="{{ condition.value }}" {% if selected_light == condition.value %}selected{% endif %}>{{ condition.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="urban_rural">도시 or 농촌</label>
+          <select id="urban_rural" name="urban_rural" required>
+            {% for area in form_options.urban_rural %}
+            <option value="{{ area.value }}" {% if selected_area == area.value %}selected{% endif %}>{{ area.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="weather_conditions">날씨</label>
+          <select id="weather_conditions" name="weather_conditions" required>
+            {% for weather in form_options.weather_conditions %}
+            <option value="{{ weather.value }}" {% if selected_weather == weather.value %}selected{% endif %}>{{ weather.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="number_of_vehicles">차량 수</label>
+          <select id="number_of_vehicles" name="number_of_vehicles" required>
+            {% for vehicle in form_options.vehicle_options %}
+            <option value="{{ vehicle.value }}" {% if selected_vehicles == vehicle.value %}selected{% endif %}>{{ vehicle.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit">위험도 확인</button>
+      </form>
+      {% if prediction %}
+      <div class="prediction {{ prediction_class }}">
+        {{ prediction }}
+      </div>
+      <a href="{{ url_for('index') }}" class="back-button">메인으로 돌아가기</a>
+      {% endif %}
+    </article>
+    <div class="footer">2025 박준환 AI PROJECT</div>
+  </div>
+
+  <script>
+    // 초기 로드 시 저장된 테마 적용
+    (function() {
+      const saved = localStorage.getItem('darkMode');
+      if (saved === 'true') {
+        document.body.classList.add('dark-mode');
+        document.querySelector('.container').classList.add('dark-mode');
+        document.querySelector('.title').classList.add('dark-mode');
+        document.querySelectorAll('label').forEach(label => label.classList.add('dark-mode'));
+        document.querySelectorAll('select').forEach(select => select.classList.add('dark-mode'));
+        document.querySelector('.footer').classList.add('dark-mode');
+        document.querySelector('.back-button')?.classList.add('dark-mode');
+        document.getElementById('themeToggle').checked = true;
+      }
+    })();
+
+    // 다크모드 토글 이벤트
+    document.getElementById('themeToggle').addEventListener('change', function(e) {
+      const isDark = e.target.checked;
+      localStorage.setItem('darkMode', isDark);
+      applyDarkMode(isDark);
+    });
+
+    function applyDarkMode(isDark) {
+      document.body.classList.toggle('dark-mode', isDark);
+      document.querySelector('.container').classList.toggle('dark-mode', isDark);
+      document.querySelector('.title').classList.toggle('dark-mode', isDark);
+      document.querySelectorAll('label').forEach(label => label.classList.toggle('dark-mode', isDark));
+      document.querySelectorAll('select').forEach(select => select.classList.toggle('dark-mode', isDark));
+      document.querySelector('.footer').classList.toggle('dark-mode', isDark);
+      document.querySelector('.back-button')?.classList.toggle('dark-mode', isDark);
+    }
+
+    // 폼 데이터 로그 (디버깅용)
+    document.querySelector('form').addEventListener('submit', function(e) {
+      const formData = new FormData(this);
+      console.log('폼 데이터:', Object.fromEntries(formData));
+    });
+  </script>
+</body>
+</html>
